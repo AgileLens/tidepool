@@ -3,6 +3,18 @@
 262,144 particles + 1,024 fish + bioluminescence, all simulated on the GPU
 with three.js r185 WebGPURenderer + TSL compute. Zero CPU physics.
 
+## Quickstart
+
+Open **https://agilelens.github.io/tidepool/** in a current desktop browser, or open `index.html` from a checkout. It is one static page with no build step; three.js loads from a CDN, so it needs a network connection.
+
+## Things to Try
+
+1. **Open the page and move the pointer across the water** — the readout fills in (`backend`, `particles`, `fish`, `fps`) and the pointer stirs a glowing wake; a click sets off a burst. In a browser without WebGPU the backend reads `WebGL2` and the simulation still runs.
+2. **Press `1` to `4`, or click Drift, Kelp, School or Pulse** — the tide switches mode and the highlighted button follows. `Space` pauses and resumes the simulation.
+3. **Drag the slider between `calm` and `vivid`** — the glow changes strength, because the slider scales bloom, the speed-to-brightness gain and the bioluminescence gain and decay together. The setting is kept in `localStorage` as `tidepool-calm` for the next visit. *Known quirk: the labels are currently swapped, so dragging toward `vivid` gives the dimmer, calmer look.*
+4. **Click the `density` button** — the page reloads at the next particle count in the cycle 65,536 → 262,144 → 524,288, and the `particles` readout shows it. Adding `?n=65536` to the URL jumps straight to a count.
+5. **In a WebXR headset browser, press the XR button and stand inside the pool** — a right-hand pinch cycles the four modes and a left-hand pinch steps through the brightness levels. `?xrscale=` (default `0.09`) and `?xrboost=` (default `1.5`) tune the pool size and brightness.
+
 ## Systems
 - **Tide particles** — curl-noise currents, 4 modes (Drift/Kelp/School/Pulse)
 - **Bioluminescence** — per-particle excitement buffer; stirring, bursts, and
