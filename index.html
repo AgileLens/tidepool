@@ -1047,12 +1047,15 @@
 			} );
 
 			// calm ⟷ vivid — scales bloom, speed→brightness gain, and
-			// bioluminescence gain/decay together (see makePipeline / computeUpdate)
+			// bioluminescence gain/decay together (see makePipeline / computeUpdate).
+			// The slider reads calm (left, 0) → vivid (right, 1), the reverse of
+			// uCalm (0 = vivid, 1 = calm), so invert here at the UI edge only.
+			// uCalm and the stored 'tidepool-calm' pref keep their meaning.
 			const calmSlider = document.getElementById( 'calm' );
-			calmSlider.value = uCalm.value;
+			calmSlider.value = 1 - uCalm.value;
 			calmSlider.addEventListener( 'input', () => {
 
-				uCalm.value = parseFloat( calmSlider.value );
+				uCalm.value = 1 - parseFloat( calmSlider.value );
 				try { localStorage.setItem( 'tidepool-calm', String( uCalm.value ) ); } catch ( e ) {}
 
 			} );
