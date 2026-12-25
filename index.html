@@ -622,7 +622,10 @@
 			const camDist = cameraPosition.sub( worldPos ).length();
 
 			const d = uv().sub( 0.5 ).length();
-			const glow = float( 0.075 ).div( d ).sub( 0.15 );
+			// d is 0 at the exact sprite center: an unguarded divide puts Inf in
+			// the scene target and the bloom chain blacks out the whole frame
+			// (seen under software rendering) — see GOTCHAS.md
+			const glow = float( 0.075 ).div( d.max( 0.001 ) ).sub( 0.15 );
 
 			material.colorNode = vec4( lit.mul( uBoost ).mul( glowAmt.mul( 1.5 ).add( 1.0 ) ), glow );
 			material.positionNode = worldPos;

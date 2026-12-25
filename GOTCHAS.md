@@ -47,6 +47,19 @@ transform.
 Straight from the official birds/boids example: `-node` silently resolves
 to NaN. Every sign flip in a matrix/vector expression needs `negate(x)`.
 
+**Guard every radial-falloff divide: `k.div( d.max( epsilon ) )`, never a
+bare `k.div( d )`.** The particle glow was `float( 0.075 ).div( d )` with
+`d = uv().sub( 0.5 ).length()`, which is 0 at the exact sprite center. Under
+software rendering (headless Chromium on SwiftShader, both the WebGL2 and
+WebGPU backends) that blacked out the entire bloom pipeline: the scene pass
+alone rendered fine, bloom alone was black, and scene + bloom was black,
+with nothing in the console. `d.max( 0.001 )` alone fixed it; clamping
+negative alpha or turning off antialiasing did not. Presumed mechanism (not
+traced inside BloomNode): `Inf` in the half-float scene target becomes `NaN`
+in the blur chain. Real GPUs evidently don't hit it, which is why it shipped.
+To find which stage is at fault, swap `pipeline.outputNode` one stage at a
+time and screenshot, rather than reasoning from source.
+
 **`renderer.compute()` genuinely works on the automatic WebGL2 fallback**
 via real transform-feedback double-buffering (see `WebGLBackend.js`,
 `compute()` — not a stub). Don't assume "no WebGPU" means "no particles."
